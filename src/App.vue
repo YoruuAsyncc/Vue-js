@@ -1,7 +1,6 @@
 <script setup lang="ts">
-import { ref, provide, computed } from "vue";
+import { ref, provide, computed, watch } from "vue";
 import ProductCard from "./components/ProductCard.vue";
-import BaseInput from "./components/BaseInput.vue";
 import ProductForm from "./components/ProductForm.vue";
 import BaseCard from "./components/BaseCard.vue";
 import UseCard from "./components/UseCard.vue";
@@ -15,11 +14,16 @@ import type { ProductSchemaType } from "./schemas/product.schema";
 import { useProductsQuery } from "./composable/useProductQuery.ts";
 import BaseToast from "./components/baseToast.vue";
 import { useToast } from "./composable/useToast";
+import { useDebounceFn, useLocalStorage } from "@vueuse/core";
+import DropDownMenu from "./components/DropDownMenu.vue";
+import ThemeToggle from "./components/ThemeToggle.vue";
+import BaseInput from "./components/BaseInput.vue";
 
 const count = ref(0);
 const userName = ref("Rinaru");
 const editingProduct = ref<Product | null>(null);
-const search = ref("");
+const search = useLocalStorage("Product-Search", "");
+const debouncedSearch = ref("");
 
 provide(userNameKey, userName);
 
@@ -30,19 +34,9 @@ const {
   updateProductMutation,
 } = useProductsQuery();
 
-const {
-  isPending: isCreating,
-  isSuccess: isCreateSuccess,
-  isError: isCreateError,
-  error: createError,
-} = createProductMutation;
+const { isPending: isCreating } = createProductMutation;
 
-const {
-  isPending: isUpdating,
-  isSuccess: isUpdateSuccess,
-  isError: isUpdateError,
-  error: updateError,
-} = updateProductMutation;
+const { isPending: isUpdating } = updateProductMutation;
 
 const { reset: resetCreateMutation } = createProductMutation;
 
@@ -78,11 +72,23 @@ async function handleSubmitProduct(product: ProductSchemaType) {
   }
 }
 
+const updateSearch = useDebounceFn((value: string) => {
+  debouncedSearch.value = value;
+}, 500);
+
+watch(
+  search,
+  (value) => {
+    updateSearch(value);
+  },
+  { immediate: true },
+);
+
 const filteredProducts = computed(() => {
   const products = productsApi.value ?? [];
 
   return products.filter((product) =>
-    product.name.toLowerCase().includes(search.value.toLowerCase()),
+    product.name.toLowerCase().includes(debouncedSearch.value.toLowerCase()),
   );
 });
 const isSubmitting = computed(() => isCreating.value || isUpdating.value);
@@ -110,32 +116,27 @@ async function handleDeleteProduct(id: number) {
     :loading="isSubmitting"
     @submit="handleSubmitProduct"
   />
+  <div
+    class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 shadow-sm my-4"
+  >
+    <BaseInput v-model="search" />
+  </div>
 
   <!-- CREATE FEEDBACK -->
   <p v-if="isCreating">Sedang Menyimpan Product ...</p>
   <p v-if="isFetching && !isLoading">Memperbarui Data Product...</p>
-  <p v-if="isCreateSuccess" class="text-green-500">
-    Product Berhasil Di Tambahkan!
-  </p>
-  <p v-if="isCreateError" class="text-red-500">{{ createError?.message }}</p>
-  <BaseInput v-model="search" />
   <p v-if="isLoading">Loading...</p>
   <p v-else-if="isError" class="text-red-500">{{ error?.message }}</p>
 
   <!-- UPDATE FEEDBACK -->
   <p v-if="isUpdating">Sedang memperbarui...</p>
-  <p v-if="isUpdateSuccess" class="text-green-500">
-    Produk berhasil diperbarui!
-  </p>
-  <p v-if="isUpdateError" class="text-red-500">
-    {{ updateError?.message }}
-  </p>
   <BaseToast
     :show="toast.show"
     :message="toast.message"
     :type="toast.type"
     @close="hideToast"
   />
+
   <ProductCard
     v-for="product in filteredProducts"
     :key="product.id"
@@ -154,6 +155,8 @@ async function handleDeleteProduct(id: number) {
       <p>Total Product: {{ productsApi?.length }}</p>
     </template>
   </BaseCard>
+  <DropDownMenu />
+  <ThemeToggle />
   <UseCard>
     <template #default="{ user }">
       <p>Name :{{ user.name }}</p>

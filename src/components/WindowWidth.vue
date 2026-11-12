@@ -1,21 +1,17 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, ref } from "vue";
+import { computed } from "vue";
+import { useWindowSize } from "@vueuse/core";
 
-const width = ref(window.innerWidth);
+const { width, height } = useWindowSize();
 
-onMounted(() => {
-  window.addEventListener("resize", handleResize);
-});
-
-onUnmounted(() => {
-  window.removeEventListener("resize", handleResize);
-});
-
-function handleResize() {
-  width.value = window.innerWidth;
-}
+const isMobile = computed(() => width.value < 768);
 </script>
 
 <template>
-  <div>Window width: {{ width }}</div>
+  <div>
+    <p v-if="isMobile">Mobile Layout</p>
+    <p v-else>Desktop Layout</p>
+    <p>Window Width: {{ width }}</p>
+    <p>Window Height: {{ height }}</p>
+  </div>
 </template>
