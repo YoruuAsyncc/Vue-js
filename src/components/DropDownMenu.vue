@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from "vue";
 import { onClickOutside } from "@vueuse/core";
+import { ChevronDown, User } from "@lucide/vue";
 
 const dropdown = ref<HTMLElement | null>(null);
 const isOpen = ref(false);
@@ -11,45 +12,59 @@ onClickOutside(dropdown, () => {
 </script>
 
 <template>
-  <div ref="dropdown" class="relative inline-block text-left">
+  <div
+    ref="dropdown"
+    class="relative inline-block text-left"
+    @keydown.escape="isOpen = false"
+  >
     <button
       type="button"
       :aria-expanded="isOpen"
       aria-haspopup="true"
       @click="isOpen = !isOpen"
-      class="px-4 py-2 m-3 text-sm font-medium bg-gray-100 hover:bg-gray-200 text-gray-800 rounded-lg transition-colors cursor-pointer"
+      class="flex h-9 items-center gap-2 rounded-lg border border-zinc-200 bg-white px-3 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800 cursor-pointer"
     >
-      Account
+      <User
+        class="h-4 w-4 text-zinc-500 dark:text-zinc-400"
+        aria-hidden="true"
+      />
+      <span>Account</span>
+      <ChevronDown
+        class="h-4 w-4 text-zinc-400 transition-transform duration-150"
+        :class="{ 'rotate-180': isOpen }"
+        aria-hidden="true"
+      />
     </button>
     <Transition
-      enter-active-class="transition duration-150   
-          ease-out"
+      enter-active-class="transition duration-150 ease-out"
       enter-from-class="opacity-0 scale-95"
       enter-to-class="opacity-100 scale-100"
-      leave-active-class="transition duration-100   
-          ease-in"
+      leave-active-class="transition duration-100 ease-in"
       leave-from-class="opacity-100 scale-100"
       leave-to-class="opacity-0 scale-95"
     >
       <div
         v-if="isOpen"
-        class="absolute left-0 mt-2 w-40 bg-white border border-gray-200 rounded-lg shadow-md p-1 z-50 origin-top-left flex flex-col"
+        class="absolute right-0 z-50 mt-2 flex w-44 origin-top-right flex-col rounded-lg border border-zinc-200 bg-white p-1 shadow-lg dark:border-zinc-800 dark:bg-zinc-900"
       >
         <button
+          type="button"
           @click="isOpen = false"
-          class="w-full text-left px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-md transition-colors cursor-pointer"
+          class="w-full rounded-md px-3 py-2 text-left text-sm text-zinc-700 transition-colors hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-zinc-800 cursor-pointer"
         >
           Profile
         </button>
         <button
+          type="button"
           @click="isOpen = false"
-          class="w-full text-left px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-md transition-colors cursor-pointer"
+          class="w-full rounded-md px-3 py-2 text-left text-sm text-zinc-700 transition-colors hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-zinc-800 cursor-pointer"
         >
           Settings
         </button>
         <button
+          type="button"
           @click="isOpen = false"
-          class="w-full text-left px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-md transition-colors cursor-pointer"
+          class="w-full rounded-md px-3 py-2 text-left text-sm text-zinc-700 transition-colors hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-zinc-800 cursor-pointer"
         >
           Logout
         </button>

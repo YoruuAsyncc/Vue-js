@@ -4,6 +4,9 @@ import {
   productSchema,
   type ProductSchemaType,
 } from "../schemas/product.schema";
+import InputText from "primevue/inputtext";
+import InputNumber from "primevue/inputnumber";
+import Button from "primevue/button";
 
 interface props {
   product?: ProductSchemaType;
@@ -11,7 +14,6 @@ interface props {
 }
 
 const props = defineProps<props>();
-
 const name = ref(props.product?.name ?? "");
 const price = ref(props.product?.price ?? 0);
 
@@ -36,6 +38,7 @@ watch(
 
 const emit = defineEmits<{
   submit: [product: ProductSchemaType];
+  cancel: [];
 }>();
 
 const handleSubmit = () => {
@@ -46,7 +49,6 @@ const handleSubmit = () => {
   const result = productSchema.safeParse({
     name: name.value,
     price: price.value,
-    
   });
 
   if (!result.success) {
@@ -62,40 +64,65 @@ const handleSubmit = () => {
 </script>
 
 <template>
-  <h2 class="m-2 text-lg font-bold">
-    {{ props.product ? "Edit Product" : "Tambah Product" }}
-  </h2>
-  <form @submit.prevent="handleSubmit" class="flex flex-col gap-2 p-2 m-2">
-    <div class="flex gap-1">
-      <input
+  <form @submit.prevent="handleSubmit" class="flex flex-col gap-4">
+    <!-- field nama produk -->
+    <div class="flex flex-col gap-1.5">
+      <label
+        for="product-name"
+        class="text-sm font-medium text-zinc-700 dark:text-zinc-300"
+      >
+        Nama Produk
+      </label>
+      <InputText
+        id="product-name"
         v-model="name"
-        type="text"
-        placeholder="Nama Produk"
-        class="border border-gray-300 rounded-lg p-2"
+        fluid
+        placeholder="Contoh: Keyboard Mechanical"
+        :invalid="Boolean(errors.name?.[0])"
       />
     </div>
-    <span v-if="errors.name?.[0]" class="text-red-500 text-sm">
+    <small v-if="errors.name?.[0]" class="text-red-500">
       {{ errors.name[0] }}
-    </span>
+    </small>
 
-    <div class="flex gap-1">
-      <input
-        v-model.number="price"
-        type="number"
-        placeholder="Harga Produk"
-        class="border border-gray-300 rounded-lg p-2"
+    <div class="flex flex-col gap-1.5">
+      <label
+        for="product-price"
+        class="text-sm font-medium text-zinc-700 dark:text-zinc-300"
+      >
+        Harga Produk
+      </label>
+      <InputNumber
+        input-id="product-price"
+        :model-value="price"
+        mode="currency"
+        currency="IDR"
+        locale="id-ID"
+        :min="0"
+        :min-fraction-digits="0"
+        :max-fraction-digits="0"
+        fluid
+        :invalid="Boolean(errors.price?.[0])"
+        @update:model-value="(val) => (price = val ?? 0)"
       />
     </div>
-    <span v-if="errors.price?.[0]" class="text-red-500 text-sm">
+    <small v-if="errors.price?.[0]" class="text-red-500">
       {{ errors.price[0] }}
-    </span>
+    </small>
 
-    <button
-      type="submit"
-      :disabled="loading"
-      class="bg-blue-500 hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed disabled:opacity-60 transition-colors text-white px-2 py-1 rounded-lg"
-    >
-      {{ loading ? "Menyimpan..." : "Simpan Produk" }}
-    </button>
+    <div class="mt-2 flex justify-end gap-2">
+      <Button
+        type="button"
+        label="Batal"
+        severity="secondary"
+        variant="outlined"
+        @click="emit('cancel')"
+      />
+      <Button
+        type="submit"
+        :label="loading ? 'Menyimpan...' : 'Simpan Produk'"
+        :loading="loading"
+      />
+    </div>
   </form>
 </template>

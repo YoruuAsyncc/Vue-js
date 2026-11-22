@@ -1,5 +1,7 @@
 <script setup lang="ts">
+import { Search } from "@lucide/vue";
 import InputText from "primevue/inputtext";
+
 const model = defineModel<string>();
 </script>
 
@@ -7,15 +9,23 @@ const model = defineModel<string>();
   <div class="flex flex-col gap-1.5">
     <label
       for="searching-products"
-      class="text-sm font-medium text-slate-700 dark:text-slate-300"
-      >Searching Product:</label
+      class="text-sm font-medium text-zinc-700 dark:text-zinc-300"
     >
-    <InputText
-      class="rounded border-2 p-2 m-3"
-      placeholder="Ketik nama produk..."
-      id="searching-products"
-      v-model="model"
-      type="text"
-    />
+      Search Product
+    </label>
+    <div class="relative">
+      <Search
+        aria-hidden="true"
+        class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400"
+      />
+      <InputText
+        id="searching-products"
+        v-model="model"
+        type="text"
+        fluid
+        placeholder="Ketik nama produk..."
+        class="pl-9!"
+      />
+    </div>
   </div>
 </template>

@@ -1,9 +1,8 @@
 <script setup lang="ts">
-interface Product {
-  id: number;
-  name: string;
-  price: number;
-}
+import Card from "primevue/card";
+import type { Product } from "../types/product";
+import { Pencil, Trash2 } from "@lucide/vue";
+import { formatPrice } from "../utils/formatPrice";
 
 defineProps<{
   product: Product;
@@ -14,21 +13,46 @@ const emit = defineEmits<{
   edit: [id: number];
 }>();
 </script>
+
 <template>
-  <div class="m-2 p-2">
-    <p class="text-lg font-bold">{{ product.name }}</p>
-    <p>Price: Rp{{ product.price }}</p>
-    <button
-      class="bg-red-500 hover:bg-red-700 transition-colors text-white px-2 py-1 rounded m-1"
-      @click="emit('delete', product.id)"
-    >
-      Delete
-    </button>
-    <button
-      class="bg-green-500 hover:bg-green-700 transition-colors text-white px-2 py-1 rounded m-1"
-      @click="emit('edit', product.id)"
-    >
-      Edit
-    </button>
-  </div>
+  <Card>
+    <template #content>
+      <div class=" flex items-center justify-between gap-4">
+        <div class="min-w-0">
+          <h3
+            class="truncate text-base font-semibold text-zinc-900 dark:text-zinc-100"
+          >
+            {{ product.name }}
+          </h3>
+          <p
+            class="mt-1 text-sm font-medium tabular-nums text-zinc-600 dark:text-zinc-400"
+          >
+            {{ formatPrice(product.price) }}
+          </p>
+        </div>
+
+        <div class="flex shrink-0 items-center gap-2">
+          <button
+            type="button"
+            :aria-label="`Edit ${product.name}`"
+            class="inline-flex h-9 items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3 text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800 cursor-pointer"
+            @click="emit('edit', product.id)"
+          >
+            <Pencil class="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Edit</span>
+          </button>
+
+          <button
+            type="button"
+            :aria-label="`Delete ${product.name}`"
+            class="inline-flex h-9 items-center gap-1.5 rounded-lg border border-red-200 bg-white px-3 text-xs font-medium text-red-600 transition-colors hover:bg-red-50 dark:border-red-500/30 dark:bg-zinc-900 dark:text-red-400 dark:hover:bg-red-500/10 cursor-pointer"
+            @click="emit('delete', product.id)"
+          >
+            <Trash2 class="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Delete</span>
+          </button>
+        </div>
+      </div>
+    </template>
+  </Card>
 </template>

@@ -10,6 +10,7 @@
     "json-server": "json-server --watch db.json"
   },
   "dependencies": {
+    "@lucide/vue": "^1.75.0",
     "@primevue/themes": "^4.5.4",
     "@tailwindcss/vite": "^4.3.3",
     "@tanstack/vue-query": "^5.104.5",

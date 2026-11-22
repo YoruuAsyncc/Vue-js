@@ -9,7 +9,10 @@ export const productService = {
   },
 
   async create(product: ProductSchemaType) {
-    const res = await api.post<Product>("/products", product);
+    const res = await api.post<Product>("/products", {
+      ...product,
+      createdAt: new Date().toISOString(),
+    });
     return res.data;
   },
 
