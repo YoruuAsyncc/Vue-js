@@ -3,10 +3,12 @@ import "./style.css";
 import App from "./App.vue";
 import { VueQueryPlugin } from "@tanstack/vue-query";
 import PrimeVue from "primevue/config";
-import Aura from "@primeuix/themes/aura"; // <-- pakai @primevue/themes
+import Aura from "@primeuix/themes/aura";
+import router from "./router/index.ts";
 
 createApp(App)
   .use(VueQueryPlugin)
+  .use(router)
   .use(PrimeVue, {
     theme: {
       preset: Aura,

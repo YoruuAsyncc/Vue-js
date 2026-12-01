@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/vue-query";
 import { productService } from "../services/productService";
 import type { ProductSchemaType } from "../schemas/product.schema";
+import { computed, type MaybeRefOrGetter, toValue } from "vue";
 
 export function useProductsQuery() {
   const queryClient = useQueryClient();
@@ -59,3 +60,14 @@ export function useProductsQuery() {
     updateProductMutation,
   };
 }
+
+export const useProductDetail = (id: MaybeRefOrGetter<number>) => {
+  return useQuery({
+    queryKey: computed(() => ["products", "detail", toValue(id)]),
+    queryFn: () => productService.getById(toValue(id)),
+    enabled: computed(() => {
+      const value = toValue(id);
+      return Number.isInteger(value) && value > 0;
+    }),
+  });
+};

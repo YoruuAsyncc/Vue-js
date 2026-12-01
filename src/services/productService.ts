@@ -4,7 +4,12 @@ import type { ProductSchemaType } from "../schemas/product.schema";
 
 export const productService = {
   async getAll() {
-    const res = await api.get<Product[]>("/products");
+    const res = await api.get<Product[]>(`/products`);
+    return res.data;
+  },
+
+  async getById(id: number) {
+    const res = await api.get<Product>(`/products/${id}`);
     return res.data;
   },
 

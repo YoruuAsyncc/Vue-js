@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { ref } from "vue";
 import { LayoutDashboard, List, Tags } from "@lucide/vue";
 import type { Component } from "vue";
+import { useRoute, RouterLink } from "vue-router";
 
 interface MenuItem {
   label: string;
@@ -9,11 +9,12 @@ interface MenuItem {
   path: string;
 }
 
-const activePath = ref("/");
+//route untuk side bar
+const route = useRoute();
 
 const menuItems: MenuItem[] = [
-  { label: "Dashboard", icon: LayoutDashboard, path: "/" },
-  { label: "Products", icon: List, path: "/product" },
+  { label: "Dashboard", icon: LayoutDashboard, path: "/dashboard" },
+  { label: "Products", icon: List, path: "/products" },
   { label: "Category", icon: Tags, path: "/category" },
 ];
 </script>
@@ -26,23 +27,23 @@ const menuItems: MenuItem[] = [
       Main Menu
     </h2>
 
+    <!-- route current -->
     <nav class="flex flex-col gap-1">
-      <button
+      <RouterLink
         v-for="item in menuItems"
         :key="item.path"
-        type="button"
-        :aria-current="activePath === item.path ? 'page' : undefined"
+        :to="item.path"
+        :aria-current="route.path === item.path ? 'page' : undefined"
         :class="[
           'flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
-          activePath === item.path
+          route.path === item.path
             ? 'bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-400'
             : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100',
         ]"
-        @click="activePath = item.path"
       >
         <component :is="item.icon" class="h-5 w-5 shrink-0" />
         <span>{{ item.label }}</span>
-      </button>
+      </RouterLink>
     </nav>
   </div>
 </template>

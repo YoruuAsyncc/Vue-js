@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import Card from "primevue/card";
 import type { Product } from "../types/product";
-import { Pencil, Trash2 } from "@lucide/vue";
+import { RouterLink } from "vue-router";
+import Card from "primevue/card";
+import { Pencil, Trash2, Eye } from "@lucide/vue";
 import { formatPrice } from "../utils/formatPrice";
 
 defineProps<{
@@ -17,7 +18,7 @@ const emit = defineEmits<{
 <template>
   <Card>
     <template #content>
-      <div class=" flex items-center justify-between gap-4">
+      <div class="flex items-center justify-between gap-4">
         <div class="min-w-0">
           <h3
             class="truncate text-base font-semibold text-zinc-900 dark:text-zinc-100"
@@ -32,6 +33,14 @@ const emit = defineEmits<{
         </div>
 
         <div class="flex shrink-0 items-center gap-2">
+          <RouterLink
+            :to="{ name: 'product-detail', params: { id: product.id } }"
+            :aria-label="`View detail of ${product.name}`"
+            class="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-blue-200 bg-white px-3 text-xs font-medium text-blue-600 transition-colors hover:bg-blue-50 dark:border-blue-500/30 dark:bg-zinc-900 dark:text-blue-400 dark:hover:bg-blue-500/10"
+          >
+            <Eye class="h-3.5 w-3.5" aria-hidden="true" />
+            <span>View Detail</span>
+          </RouterLink>
           <button
             type="button"
             :aria-label="`Edit ${product.name}`"

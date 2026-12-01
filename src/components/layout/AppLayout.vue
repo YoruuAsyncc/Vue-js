@@ -3,6 +3,7 @@ import { ref } from "vue";
 import Drawer from "primevue/drawer";
 import AppHeader from "./AppHeader.vue";
 import AppSidebar from "./AppSidebar.vue";
+import { RouterView } from "vue-router";
 
 const isMobileMenuOpen = ref(false);
 </script>
@@ -35,7 +36,7 @@ const isMobileMenuOpen = ref(false);
 
       <main class="flex-1 overflow-x-hidden p-4 sm:p-6 lg:p-8">
         <div class="mx-auto max-w-7xl">
-          <slot />
+          <RouterView />
         </div>
       </main>
     </div>
