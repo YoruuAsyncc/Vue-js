@@ -2,6 +2,12 @@
 import { Package, Menu } from "@lucide/vue";
 import ThemeToggle from "../ThemeToggle.vue";
 import DropDownMenu from "../DropDownMenu.vue";
+import { useAuthStore } from "../../stores/auth.store";
+import { storeToRefs } from "pinia";
+
+const authStore = useAuthStore();
+//state + getter
+const { user, userRole, isAuthenticated } = storeToRefs(authStore);
 
 const emit = defineEmits<{
   "toggle-menu": [];
@@ -30,7 +36,11 @@ const emit = defineEmits<{
         ProductHub
       </span>
     </div>
-    <div class="flex items-center gap-2">
+    <div v-if="isAuthenticated">
+      Welcome {{ user?.username }} Role: {{ userRole }}
+    </div>
+
+    <div class="flex items-center gap-4">
       <ThemeToggle />
       <DropDownMenu />
     </div>

@@ -5,9 +5,11 @@ import { VueQueryPlugin } from "@tanstack/vue-query";
 import PrimeVue from "primevue/config";
 import Aura from "@primeuix/themes/aura";
 import router from "./router/index.ts";
+import { createPinia } from "pinia";
 
 createApp(App)
   .use(VueQueryPlugin)
+  .use(createPinia())
   .use(router)
   .use(PrimeVue, {
     theme: {

@@ -2,9 +2,9 @@ import { createRouter, createWebHistory } from "vue-router";
 import DashboardView from "../views/DashboardView.vue";
 import ProductsView from "../views/ProductsView.vue";
 import CategoryView from "../views/CategoryView.vue";
+import LoginView from "../views/LoginView.vue";
 import AppLayout from "../components/layout/AppLayout.vue";
-
-const isAuthenticated = true;
+import { useAuthStore } from "../stores/auth.store";
 
 const router = createRouter({
   history: createWebHistory(),
@@ -13,7 +13,7 @@ const router = createRouter({
     {
       path: "/login",
       name: "login",
-      component: () => import("../views/LoginView.vue"),
+      component: LoginView,
       meta: {
         requiresAuth: false,
         guestOnly: true,
@@ -53,6 +53,9 @@ const router = createRouter({
           path: "category",
           name: "category",
           component: CategoryView,
+          meta: {
+            roles: ["admin"],
+          },
         },
       ],
     },
@@ -62,6 +65,9 @@ const router = createRouter({
 // router guards
 
 router.beforeEach((to) => {
+  const authStore = useAuthStore();
+  const { isAuthenticated } = authStore;
+
   if (to.meta.requiresAuth && !isAuthenticated) {
     return {
       name: "login",
@@ -72,6 +78,14 @@ router.beforeEach((to) => {
     return {
       name: "dashboard",
     };
+  }
+
+  if (to.meta.roles) {
+    const role = authStore.user?.role;
+
+    if (!role || !to.meta.roles.includes(role)) {
+      return { name: "dashboard" };
+    }
   }
 });
 

@@ -1,120 +1,102 @@
-# vue-ts-belajarcoii
+# ProductHub
 
-Repo ini tempat saya belajar Vue 3 dan TypeScript. Isinya bukan aplikasi jadi, tapi satu halaman berisi banyak latihan yang sengaja ditumpuk: counter, slot, provide/inject, input pencarian, dropdown, toggle tema, sampai CRUD product yang datanya diambil dari API lokal.
+A product management dashboard built with Vue 3, TypeScript, Vue Router, Pinia, TanStack Query, PrimeVue 4, and Tailwind CSS v4.
 
-Tujuan akhirnya pindah ke Nuxt. Sebelum ke sana saya ingin dulu terbiasa dengan reactivity, composable, dan data fetching di Vue biasa.
+## Features
 
-## Kenapa satu halaman penuh demo
+- **Authentication & Role-Based Access Control (RBAC)**:
+  - Pinia setup store (`useAuthStore`) managing user session, token persistence in `localStorage` (with safe JSON parsing), and login/logout actions.
+  - Global `beforeEach` route guards handling `requiresAuth`, `guestOnly`, and role-based restrictions (`roles`) with typed `RouteMeta` via TypeScript module augmentation.
+  - Login flow using `authService`, PrimeVue form controls, loading states, and explicit error feedback.
+- **Dashboard Overview**:
+  - Summary KPI cards (*Total Products*, *Inventory Value*, *Average Price*, *Highest Price*) derived with `computed`.
+  - *Recent Products* list showing the latest five items with formatted IDR pricing and dates.
+- **Product Management & Detail View**:
+  - Create and edit products inside a modal `Dialog` using `InputNumber` (IDR currency mode) and Zod schema validation.
+  - Debounced client-side search (`useDebounceFn`) persisted with `useLocalStorage`.
+  - Dynamic `/products/:id` detail page with `beforeEnter` parameter validation, reactive `computed` route params, TanStack Query `enabled` guards, and Axios `404` handling (`isAxiosError`).
+- **Responsive Layout & Theming**:
+  - Nested `AppLayout` routing separating authenticated views from `/login`.
+  - Desktop sticky sidebar and mobile `Drawer` navigation, paired with synchronized light/dark mode across PrimeVue (`Aura`) and Tailwind CSS v4 (`@custom-variant dark`).
 
-Setiap kali mempelajari konsep baru, saya menambahkannya apa adanya ke `App.vue` lalu membiarkannya di sana. Halamannya jadi berantakan, tapi saya masih bisa membuka satu file dan melihat semua konsep yang pernah dipelajari tanpa berpindah page. Rencananya demo-demo ini dipindah kalau jumlahnya sudah terlalu banyak, bukan sekarang.
+## Tech Stack
 
-Studi kasus yang paling sering saya buka adalah CRUD product, karena dari situ saya belajar banyak hal sekaligus: form, validasi, loading state, dan cache.
+| Layer | Tools |
+| :--- | :--- |
+| **Core** | Vue 3 (`<script setup lang="ts">`), TypeScript, Vite |
+| **Routing & State** | Vue Router 4, Pinia |
+| **Server State & HTTP** | TanStack Query (`@tanstack/vue-query`), Axios |
+| **UI & Styling** | PrimeVue 4 (`Aura`), Tailwind CSS v4, Lucide Icons (`@lucide/vue`) |
+| **Validation & Utilities** | Zod, VueUse (`@vueuse/core`) |
+| **Mock API** | `json-server` (`db.json`) |
 
-## Yang dipakai
+## Project Structure
 
-- Vue 3 dengan `<script setup>` dan TypeScript
-- Vite
-- Tailwind CSS v4 (konfigurasi lewat CSS, tidak ada `tailwind.config.js`)
-- PrimeVue 4 dengan tema Aura. Baru satu komponen yang dipakai, `InputText` di `BaseInput.vue`
-- TanStack Query for Vue untuk ambil data dan mutasi
-- VueUse untuk `useLocalStorage`, `useDebounceFn`, `useWindowSize`, `onClickOutside`, `useDark`
-- Zod untuk validasi form, tipe form diturunkan dari schema
-- Axios
-- json-server sebagai backend palsu
-
-## Cara menjalankan
-
-Ada dua proses yang harus jalan bersamaan, jadi pakai dua terminal.
-
-Terminal pertama, backend palsunya:
-
-```bash
-npm install
-npm run json-server
+```text
+src/
+├── components/
+│   ├── dashboard/          # DashboardOverview, StatsCard, RecentProducts
+│   ├── layout/             # AppLayout, AppHeader, AppSidebar
+│   ├── BaseInput.vue       # PrimeVue search input with debounced model binding
+│   ├── baseToast.vue       # Toast notification banner
+│   ├── DropDownMenu.vue    # Account menu with click-outside, Escape, and logout
+│   ├── ProductCard.vue     # Product item card (Detail, Edit, Delete)
+│   ├── ProductForm.vue     # Zod-validated create/edit form
+│   └── ThemeToggle.vue     # Light/dark theme switcher
+├── composable/             # useProductQuery (list + detail), useToast
+├── router/                 # Route definitions, nested layout, beforeEnter & beforeEach guards
+├── schemas/                # Zod schemas (ProductSchemaType)
+├── services/               # Axios client, productService, authService
+├── stores/                 # Pinia stores (useAuthStore)
+├── types/                  # Domain interfaces (Product, User) & Vue Router RouteMeta types
+├── utils/                  # formatPrice (IDR), formatDate (id-ID), getErrorMessage
+└── views/                  # DashboardView, ProductsView, ProductsDetailView, CategoryView, LoginView
 ```
 
-Perintah itu membaca `db.json` di root dan menyajikan data di `http://localhost:3000/products`. Alamat ini ditulis langsung di `src/services/api.ts`. Kalau json-server belum jalan, daftar produk tidak akan muncul.
+## Getting Started
 
-Terminal kedua, aplikasinya:
+### Prerequisites
 
-```bash
-npm run dev
-```
+- Node.js 18+
+- npm
 
-Lalu buka alamat yang dicetak Vite, biasanya `http://localhost:5173`.
+### Installation & Local Development
 
-`db.json` sengaja dikecualikan dari watcher Vite, karena json-server menulis ke file itu setiap ada perubahan data dan tanpa pengecualian Vite akan reload terus.
+1. Install dependencies:
+   ```bash
+   npm install
+   ```
 
-Perintah lainnya:
+2. Start the mock REST API (`http://localhost:3000`) in the first terminal:
+   ```bash
+   npm run json-server
+   ```
+   > `db.json` serves both `/products` and `/users` endpoints and is excluded from Vite's file watcher in `vite.config.ts` to prevent full-page reloads on write.
 
-| Perintah | Untuk apa |
-| --- | --- |
-| `npm run build` | Cek tipe lalu build |
-| `npm run preview` | Melihat hasil build |
-| `npm run json-server` | Menyalakan backend dari `db.json` |
+3. Start the Vite dev server in a second terminal:
+   ```bash
+   npm run dev
+   ```
 
-Belum ada test, lint, formatter, maupun CI. Untuk cek tipe saja:
+## Scripts
 
-```bash
-npx vue-tsc --noEmit -p tsconfig.app.json
-```
+| Command | Description |
+| :--- | :--- |
+| `npm run dev` | Start local development server with HMR |
+| `npm run build` | Run `vue-tsc -b` type-checking and production build |
+| `npm run preview` | Serve the production build locally |
+| `npm run json-server` | Run `json-server` watching `db.json` on port 3000 |
+| `npx vue-tsc --noEmit -p tsconfig.app.json` | Run TypeScript type-checking without emitting files |
 
-## Isi folder
+## Implementation Notes
 
-| Folder | Isinya |
-| --- | --- |
-| `src/App.vue` | Semua demo dan studi kasus CRUD |
-| `src/components/` | Komponen latihan, termasuk `ProductCard`, `ProductForm`, `BaseCard`, `BaseInput`, `baseToast`, `DropDownMenu`, `ThemeToggle` |
-| `src/composable/` | `useProductQuery` dan `useToast` yang dipakai, plus versi latihan lama |
-| `src/services/` | Konfigurasi axios dan pemanggilan API product |
-| `src/schemas/` | Schema Zod untuk form product |
-| `src/types/` | Tipe `Product` |
-| `src/keys/` | Injection key untuk provide/inject |
-| `src/utils/` | Helper kecil |
-| `src/style.css` | Tailwind, dark mode, dan style global lain |
-| `docs/` | Catatan belajar per topik |
-| `db.json` | Data palsu untuk json-server |
+- **Form vs API Contracts**: Form payloads use `ProductSchemaType` (inferred from Zod without `id`), whereas API responses use `Product` (`id` and optional `createdAt`).
+- **Simulated Network Latency**: `useProductQuery.ts` includes a 2-second delay on list, create, and update requests to surface loading and pending UI states during development.
+- **Partial Updates**: Product edits use HTTP `PATCH` so only modified fields are transmitted.
 
-## Alur data product
+## Next Steps
 
-```
-App.vue
-  useProductsQuery()   -> ambil data, loading, mutasi, invalidasi cache
-    productService.ts  -> getAll, create, update, delete
-      api.ts           -> axios ke http://localhost:3000
-        json-server    -> db.json
-```
-
-Beberapa hal yang perlu diingat saat membaca kode ini:
-
-Di `useProductQuery.ts` ada jeda dua detik sebelum setiap request. Itu ditambahkan sengaja supaya state loading sempat terlihat. Bukan bug.
-
-Update memakai `PATCH`, jadi hanya field yang dikirim yang berubah.
-
-Tipe form dan tipe data API berbeda: form memakai `ProductSchemaType` tanpa `id`, sedangkan data dari server memakai `Product` yang punya `id`.
-
-## Catatan belajar
-
-Semua tulisan ada di `docs/`:
-
-- `reff.md`, `reactive.md`, `computed.md`, `watch.md`
-- `v-if.md`, `v-show.md`, `v-for.md`
-- `provide-inject.md`
-- `fetch-api.md`, `search.md`, `preview-search.md`
-- `showDetails-product.md`
-- `ecosystem-nuxt-roadmap.md`
-
-## Yang belum dikerjakan
-
-Ini daftar hal yang saya tahu masih kurang, bukan janji:
-
-- Belum ada router, jadi semuanya masih satu halaman
-- Belum ada Pinia
-- Toast, dropdown akun, dan sebagian form masih dibuat manual, belum memakai komponen PrimeVue
-- Dark mode baru diterapkan di beberapa komponen saja
-- Alamat API masih ditulis langsung di `api.ts`, belum lewat `.env`
-- Versi lama `useProductsApi`, `useProduct`, dan `useLocalStorage` masih disimpan sebagai bahan membandingkan, dan `src/composable/useDark.ts` masih kosong
-
-## Cara saya memakai repo ini
-
-Saya menulis kodenya sendiri, bukan menyalin hasil AI. Kalau ada yang tidak paham, saya minta penjelasan dan contoh kode yang ditulis di chat, lalu saya ketik sendiri sambil menyesuaikan dengan kode yang sudah ada. Repo ini juga punya `GEMINI.md` yang mengatur hal serupa untuk asisten AI: tidak mengubah file dan tidak menjalankan perintah kecuali saya minta.
+- Filter sidebar navigation items based on the authenticated user's role
+- Move the API base URL into `import.meta.env.VITE_API_BASE_URL`
+- Add a 404 catch-all route and category management CRUD
+- Add unit and component tests with Vitest
