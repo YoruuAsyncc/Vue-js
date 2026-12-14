@@ -1,18 +1,21 @@
 <script setup lang="ts">
 import { ref, computed, watch } from "vue";
-import { useProductsQuery } from "../composable/useProductQuery";
-import ProductCard from "../components/ProductCard.vue";
 import ProductForm from "../components/ProductForm.vue";
-import type { Product } from "../types/product";
+import ProductCard from "../components/ProductCard.vue";
+import {
+  useProductsPaginated,
+  useProductsQuery,
+} from "../composable/useProductQuery";
+import BaseToast from "../components/BaseToast.vue";
 import type { ProductSchemaType } from "../schemas/product.schema";
-import { useLocalStorage, useDebounceFn } from "@vueuse/core";
-import Dialog from "primevue/dialog";
-import Button from "primevue/button";
-import { Plus } from "@lucide/vue";
+import type { Product } from "../types/product";
 import { useToast } from "../composable/useToast";
 import BaseInput from "../components/BaseInput.vue";
-import BaseToast from "../components/BaseToast.vue";
-import { useProductsPaginated } from "../composable/useProductQuery";
+import { useLocalStorage, useDebounceFn } from "@vueuse/core";
+import Button from "primevue/button";
+import Dialog from "primevue/dialog";
+import { Plus } from "@lucide/vue";
+import { getErrorMessage } from "../utils/getErrorMessage.ts";
 
 const isFormDialog = ref(false);
 const editingProduct = ref<Product | null>(null);
@@ -30,13 +33,19 @@ const {
   isError,
   error,
   isFetching,
-} = useProductsPaginated(page, limit);
+} = useProductsPaginated(page, limit, debouncedSearch);
 
 const productsApi = computed(() => paginatedData.value?.data ?? []);
 const totalProducts = computed(() => paginatedData.value?.total ?? 0);
 const totalPages = computed(() =>
   Math.max(1, Math.ceil(totalProducts.value / limit.value)),
 );
+
+watch(totalPages, (newTotal) => {
+  if (page.value > newTotal) {
+    page.value = newTotal;
+  }
+});
 
 const { isPending: isCreating } = createProductMutation;
 
@@ -65,12 +74,13 @@ async function handleSubmitProduct(product: ProductSchemaType) {
     }
     isFormDialog.value = false;
   } catch (error) {
-    showToast("Gagal menyimpan produk!", "error");
+    showToast(getErrorMessage(error), "error");
   }
 }
 
 const updateSearch = useDebounceFn((value: string) => {
   debouncedSearch.value = value;
+  page.value = 1;
 }, 500);
 
 watch(
@@ -81,13 +91,6 @@ watch(
   { immediate: true },
 );
 
-const filteredProducts = computed(() => {
-  const products = productsApi.value ?? [];
-
-  return products.filter((product) =>
-    product.name.toLowerCase().includes(debouncedSearch.value.toLowerCase()),
-  );
-});
 const isSubmitting = computed(() => isCreating.value || isUpdating.value);
 
 function editProduct(id: number) {
@@ -102,7 +105,7 @@ async function handleDeleteProduct(id: number) {
     await deleteProductMutation.mutateAsync(id);
     showToast("Product berhasil dihapus!", "success");
   } catch (error) {
-    showToast("Gagal menghapus produk!", "error");
+    showToast(getErrorMessage(error), "error");
   }
 }
 
@@ -137,7 +140,7 @@ const openCreateDialog = () => {
     />
   </Dialog>
   <div
-    class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 shadow-sm my-4"
+    class="bg-white border dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 rounded-xl p-4 shadow-sm my-4"
   >
     <BaseInput v-model="search" />
   </div>
@@ -157,8 +160,14 @@ const openCreateDialog = () => {
     @close="hideToast"
   />
   <div class="space-y-3">
+    <p
+      class="py-8 text- center text-sm text-zinc-500 dark:text-zinc-400"
+      v-if="!isLoading && !isError && productsApi.length === 0"
+    >
+      Tidak ada data
+    </p>
     <ProductCard
-      v-for="product in filteredProducts"
+      v-for="product in productsApi"
       :key="product.id"
       :product="product"
       @delete="handleDeleteProduct"
