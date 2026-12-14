@@ -1,4 +1,9 @@
-import { useQuery, useMutation, useQueryClient } from "@tanstack/vue-query";
+import {
+  useQuery,
+  useMutation,
+  useQueryClient,
+  keepPreviousData,
+} from "@tanstack/vue-query";
 import { productService } from "../services/productService";
 import type { ProductSchemaType } from "../schemas/product.schema";
 import { computed, type MaybeRefOrGetter, toValue } from "vue";
@@ -70,4 +75,21 @@ export const useProductDetail = (id: MaybeRefOrGetter<number>) => {
       return Number.isInteger(value) && value > 0;
     }),
   });
+};
+
+export const useProductsPaginated = (
+  page: MaybeRefOrGetter<number>,
+  limit: MaybeRefOrGetter<number>,
+) => {
+  const query = useQuery({
+    placeholderData: keepPreviousData,
+    queryKey: computed(() => [
+      "products",
+      "paginated",
+      toValue(page),
+      toValue(limit),
+    ]),
+    queryFn: () => productService.getPaginated(toValue(page), toValue(limit)),
+  });
+  return query;
 };

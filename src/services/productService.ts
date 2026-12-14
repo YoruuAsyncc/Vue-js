@@ -8,6 +8,18 @@ export const productService = {
     return res.data;
   },
 
+  async getPaginated(page: number, limit: number) {
+    const res = await api.get<Product[]>("/products", {
+      params: {
+        _page: page,
+        _limit: limit,
+      },
+    });
+    return {
+      data: res.data,
+      total: Number(res.headers["x-total-count"] ?? 0),
+    };
+  },
   async getById(id: number) {
     const res = await api.get<Product>(`/products/${id}`);
     return res.data;

@@ -12,26 +12,31 @@ import { Plus } from "@lucide/vue";
 import { useToast } from "../composable/useToast";
 import BaseInput from "../components/BaseInput.vue";
 import BaseToast from "../components/BaseToast.vue";
+import { useProductsPaginated } from "../composable/useProductQuery";
 
 const isFormDialog = ref(false);
 const editingProduct = ref<Product | null>(null);
 const search = useLocalStorage("Product-Search", "");
 const debouncedSearch = ref("");
+const page = ref(1);
+const limit = ref(2);
+
+const { createProductMutation, deleteProductMutation, updateProductMutation } =
+  useProductsQuery();
 
 const {
-  productsQuery,
-  createProductMutation,
-  deleteProductMutation,
-  updateProductMutation,
-} = useProductsQuery();
-
-const {
-  data: productsApi,
+  data: paginatedData,
   isLoading,
   isError,
   error,
   isFetching,
-} = productsQuery;
+} = useProductsPaginated(page, limit);
+
+const productsApi = computed(() => paginatedData.value?.data ?? []);
+const totalProducts = computed(() => paginatedData.value?.total ?? 0);
+const totalPages = computed(() =>
+  Math.max(1, Math.ceil(totalProducts.value / limit.value)),
+);
 
 const { isPending: isCreating } = createProductMutation;
 
@@ -159,5 +164,34 @@ const openCreateDialog = () => {
       @delete="handleDeleteProduct"
       @edit="editProduct"
     />
+    <div
+      class="mt-6 flex items-center justify-between gap-4 border-t border-zinc-200 pt-4 dark:border-zinc-800"
+    >
+      <p class="text-sm text-zinc-600 dark:text-zinc-400">
+        Page
+        <span class="font-semibold text-zinc-900 dark:text-zinc-100">{{
+          page
+        }}</span>
+        of {{ totalPages }}
+      </p>
+      <div class="flex items-center gap-2">
+        <Button
+          label="Prev"
+          severity="secondary"
+          variant="outlined"
+          size="small"
+          :disabled="page <= 1"
+          @click="page--"
+        />
+        <Button
+          label="Next"
+          severity="secondary"
+          variant="outlined"
+          size="small"
+          :disabled="page >= totalPages"
+          @click="page++"
+        />
+      </div>
+    </div>
   </div>
 </template>

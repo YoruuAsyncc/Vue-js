@@ -4,3 +4,8 @@ export interface Product {
   price: number;
   createdAt?: string;
 }
+
+export interface PaginatedResponse<T> {
+  data: T[];
+  totalPage: number;
+}
