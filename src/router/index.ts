@@ -54,7 +54,7 @@ const router = createRouter({
           name: "category",
           component: CategoryView,
           meta: {
-            roles: ["admin"],
+            roles: ["admin", "user"],
           },
         },
       ],

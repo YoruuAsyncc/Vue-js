@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@lucide/vue": "^1.75.0",
+    "@primeicons/vue": "^8.1.0",
     "@primevue/themes": "^4.5.4",
     "@tailwindcss/vite": "^4.3.3",
     "@tanstack/vue-query": "^5.104.5",

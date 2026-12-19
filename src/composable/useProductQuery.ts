@@ -31,15 +31,6 @@ export function useProductsQuery() {
     },
   });
 
-  const deleteProductMutation = useMutation({
-    mutationFn: productService.delete,
-    onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: ["products"],
-      });
-    },
-  });
-
   const updateProductMutation = useMutation({
     mutationFn: async ({
       id,
@@ -51,6 +42,15 @@ export function useProductsQuery() {
       await new Promise((resolve) => setTimeout(resolve, 2000));
       return productService.update(id, data);
     },
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ["products"],
+      });
+    },
+  });
+
+  const deleteProductMutation = useMutation({
+    mutationFn: productService.delete,
     onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: ["products"],
@@ -89,9 +89,14 @@ export const useProductsPaginated = (
       "paginated",
       toValue(page),
       toValue(limit),
-      toValue(search)
+      toValue(search),
     ]),
-    queryFn: () => productService.getPaginated(toValue(page), toValue(limit), toValue(search)),
+    queryFn: () =>
+      productService.getPaginated(
+        toValue(page),
+        toValue(limit),
+        toValue(search),
+      ),
   });
   return query;
 };
