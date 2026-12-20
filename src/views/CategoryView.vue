@@ -72,11 +72,25 @@ const totalProducts = computed(() => {
 });
 
 const filteredCategories = computed(() => {
-  return (
-    categories.value?.filter((cat) =>
-      cat.name.toLowerCase().includes(searchTerm.value.toLowerCase()),
-    ) ?? []
-  );
+  const list = categories.value ?? [];
+  const query = searchTerm.value.trim().toLowerCase();
+
+  if (!query) return list;
+
+  return list.filter((cat) => cat.name.toLowerCase().includes(query));
+});
+
+const productCountByCategory = computed(() => {
+  const products = productsQuery.data.value ?? [];
+  const categoryCounts: Record<number, number> = {};
+
+  for (const product of products) {
+    if (product.categoryId !== undefined) {
+      categoryCounts[product.categoryId] =
+        (categoryCounts[product.categoryId] || 0) + 1;
+    }
+  }
+  return categoryCounts;
 });
 
 async function handleSubmit() {
@@ -137,6 +151,17 @@ function openEditDialog(cat: Category) {
 }
 
 function confirmDelete(cat: Category) {
+  const count = productCountByCategory.value[cat.id] ?? 0;
+
+  if (count > 0) {
+    showToast(
+      `Kategori "${cat.name}" tidak bisa dihapus karena masih digunakan oleh
+          ${count} produk.`,
+      "error",
+    );
+    return;
+  }
+
   return confirm.require({
     message: `Kamu yakin mau hapus ${cat.name} ?`,
     header: "Perhatian!!",
@@ -151,7 +176,7 @@ function confirmDelete(cat: Category) {
     },
     accept: () => {
       handleDelete(cat.id);
-    }
+    },
   });
 }
 </script>
@@ -238,9 +263,9 @@ function confirmDelete(cat: Category) {
         </Column>
 
         <Column header="Product Count">
-          <template #body>
+          <template #body="{ data }">
             <span class="tabular-nums text-sm text-zinc-700 dark:text-zinc-300">
-              0
+              {{ productCountByCategory[data.id] ?? 0 }}
             </span>
           </template>
         </Column>

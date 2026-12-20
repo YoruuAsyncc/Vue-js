@@ -4,56 +4,76 @@
       "name": "Keyboard Mechanical Gamen Titan v5",
       "price": 350000,
       "createdAt": "2026-11-19T14:53:41.258Z",
-      "id": 1
+      "id": 1,
+      "categoryId": 10
     },
     {
       "name": "Layar Monitor Samsung X10",
       "price": 2000000,
       "createdAt": "2026-11-19T14:54:27.393Z",
-      "id": 2
+      "id": 2,
+      "categoryId": 10
     },
     {
       "name": "earphone v3",
       "price": 120000,
       "createdAt": "2026-11-21T18:45:48.972Z",
-      "id": 3
+      "id": 3,
+      "categoryId": 12
     },
     {
       "name": "Fan Cooler v5",
       "price": 200000,
       "createdAt": "2026-11-22T20:11:12.218Z",
-      "id": 4
+      "id": 4,
+      "categoryId": 12
     },
     {
       "name": "mouse furycube v6",
       "price": 450000,
       "createdAt": "2026-11-22T20:21:43.824Z",
-      "id": 5
+      "id": 5,
+      "categoryId": 10
     },
     {
       "name": "mouse razer x",
       "price": 700000,
       "createdAt": "2026-12-16T18:03:27.197Z",
-      "id": 6
+      "id": 6,
+      "categoryId": 10
     },
     {
       "name": "ssd samsung v4 64GB",
       "price": 3400000,
       "createdAt": "2026-12-16T18:04:01.884Z",
-      "id": 7
+      "id": 7,
+      "categoryId": 11
     }
   ],
   "categories": [
-    {
-      "name": "halaman",
-      "createdAt": "2026-12-16T17:59:09.965Z",
-      "id": 8
-    },
     {
       "name": "aksesoris",
       "description": "ini apaan cok",
       "createdAt": "2026-12-16T19:55:38.037Z",
       "id": 9
+    },
+    {
+      "name": "eletronik",
+      "description": "",
+      "createdAt": "2026-12-20T18:39:38.792Z",
+      "id": 10
+    },
+    {
+      "name": "Component PC",
+      "description": "",
+      "createdAt": "2026-12-20T18:40:37.531Z",
+      "id": 11
+    },
+    {
+      "name": "Gadget",
+      "description": "",
+      "createdAt": "2026-12-20T18:40:45.820Z",
+      "id": 12
     }
   ],
   "users": [
