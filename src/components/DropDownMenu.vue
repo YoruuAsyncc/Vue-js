@@ -35,6 +35,7 @@ onClickOutside(dropdown, () => {
       type="button"
       :aria-expanded="isOpen"
       aria-haspopup="true"
+      aria-label="Account Menu"
       @click="isOpen = !isOpen"
       class="flex h-9 items-center gap-2 rounded-lg border border-zinc-200 bg-white px-3 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800 cursor-pointer"
     >
@@ -42,7 +43,7 @@ onClickOutside(dropdown, () => {
         class="h-4 w-4 text-zinc-500 dark:text-zinc-400"
         aria-hidden="true"
       />
-      <span>Account</span>
+      <span class="hidden sm:inline">Account</span>
       <ChevronDown
         class="h-4 w-4 text-zinc-400 transition-transform duration-150"
         :class="{ 'rotate-180': isOpen }"

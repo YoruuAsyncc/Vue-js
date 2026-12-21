@@ -36,11 +36,14 @@ const emit = defineEmits<{
         ProductHub
       </span>
     </div>
-    <div v-if="isAuthenticated">
+    <div
+      v-if="isAuthenticated"
+      class="hidden text-sm text-zinc-600 dark:text-zinc-400 md:block"
+    >
       Welcome {{ user?.username }} Role: {{ userRole }}
     </div>
 
-    <div class="flex items-center gap-4">
+    <div class="flex items-center gap-2 sm:gap-4">
       <ThemeToggle />
       <DropDownMenu />
     </div>

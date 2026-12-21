@@ -15,20 +15,6 @@
       "categoryId": 10
     },
     {
-      "name": "earphone v3",
-      "price": 120000,
-      "createdAt": "2026-11-21T18:45:48.972Z",
-      "id": 3,
-      "categoryId": 12
-    },
-    {
-      "name": "Fan Cooler v5",
-      "price": 200000,
-      "createdAt": "2026-11-22T20:11:12.218Z",
-      "id": 4,
-      "categoryId": 12
-    },
-    {
       "name": "mouse furycube v6",
       "price": 450000,
       "createdAt": "2026-11-22T20:21:43.824Z",

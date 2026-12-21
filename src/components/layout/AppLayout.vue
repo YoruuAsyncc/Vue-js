@@ -34,7 +34,7 @@ const isMobileMenuOpen = ref(false);
         </div>
       </aside>
 
-      <main class="flex-1 overflow-x-hidden p-4 sm:p-6 lg:p-8">
+      <main class="flex-1 min-w-0 overflow-x-hidden p-4 sm:p-6 lg:p-8">
         <div class="mx-auto max-w-7xl">
           <RouterView />
         </div>

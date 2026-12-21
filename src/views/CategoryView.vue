@@ -184,16 +184,26 @@ function confirmDelete(cat: Category) {
 <template>
   <div class="space-y-6">
     <!-- Header & Tombol Tambah -->
-    <div class="flex items-center justify-between gap-3">
+    <div
+      class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
+    >
       <div>
-        <h1 class="text-lg font-semibold text-zinc-900 dark:text-zinc-100">
+        <h1
+          class="text-base font-semibold text-zinc-900 dark:text-zinc-100 sm:text-lg"
+        >
           Category Management
         </h1>
-        <p class="text-sm text-zinc-500 dark:text-zinc-400">
+        <p class="text-xs text-zinc-500 dark:text-zinc-400 sm:text-sm">
           Kelola daftar kategori produk.
         </p>
       </div>
-      <Button v-if="isAdmin" label="Tambah Category" @click="openCreateDialog">
+      <Button
+        v-if="isAdmin"
+        label="Tambah Category"
+        size="small"
+        class="self-start sm:self-auto"
+        @click="openCreateDialog"
+      >
         <template #icon>
           <Plus class="h-4 w-4" aria-hidden="true" />
         </template>

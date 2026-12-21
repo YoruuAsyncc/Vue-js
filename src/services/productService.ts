@@ -8,13 +8,15 @@ export const productService = {
     return res.data;
   },
 
-  async getPaginated(page: number, limit: number, search?: string, categoryId?: number | null ) {
+  async getPaginated(page: number, limit: number, search?: string, categoryId?: number | null, sortBy?: string | null, order?: "asc" | "desc" | null) {
     const res = await api.get<Product[]>("/products", {
       params: {
         _page: page,
         _limit: limit,
         q: search?.trim() || undefined,
         categoryId: categoryId ?? undefined,
+        _sort: sortBy || undefined,
+        _order: order || undefined,
       },
     });
     return {

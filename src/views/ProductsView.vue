@@ -26,11 +26,34 @@ const selectedCategory = ref<number | null>(null);
 const debouncedSearch = ref("");
 const page = ref(1);
 const limit = ref(2);
+const selectedSort = ref<string | null>(null);
+const sortOptions = [
+  { value: "name:asc", label: "Name A-Z" },
+  { value: "name:desc", label: "Name Z-A" },
+  { value: "price:asc", label: "Price: Low to High" },
+  { value: "price:desc", label: "Price: High to Low" },
+  { value: "createdAt:desc", label: "Newest" },
+  { value: "createdAt:asc", label: "Oldest" },
+];
 
 const { createProductMutation, deleteProductMutation, updateProductMutation } =
   useProductsQuery();
 
 const { categoriesQuery } = useCategoryQuery();
+
+const sortBy = computed(() => {
+  if (!selectedSort.value) {
+    return null;
+  }
+  return selectedSort.value.split(":")[0];
+});
+
+const order = computed(() => {
+  if (!selectedSort.value) {
+    return null;
+  }
+  return selectedSort.value.split(":")[1] as "asc" | "desc";
+});
 
 const {
   data: paginatedData,
@@ -38,7 +61,14 @@ const {
   isError,
   error,
   isFetching,
-} = useProductsPaginated(page, limit, debouncedSearch, selectedCategory);
+} = useProductsPaginated(
+  page,
+  limit,
+  debouncedSearch,
+  selectedCategory,
+  sortBy,
+  order,
+);
 
 const productsApi = computed(() => paginatedData.value?.data ?? []);
 const totalProducts = computed(() => paginatedData.value?.total ?? 0);
@@ -53,7 +83,7 @@ watch(totalPages, (newTotal) => {
   }
 });
 
-watch(selectedCategory, () => {
+watch([selectedSort, selectedCategory], () => {
   page.value = 1;
 });
 
@@ -150,22 +180,48 @@ const openCreateDialog = () => {
     />
   </Dialog>
   <div
-    class="my-4 flex flex-col gap-3 rounded-xl border border-zinc-200 bg-white p-4 shadow-sm sm:flex-row sm:items-end dark:border-zinc-800 dark:bg-zinc-900"
+    class="my-4 flex flex-col gap-3 rounded-xl border border-zinc-200 bg-white p-4 shadow-sm sm:flex-row lg:items-end dark:border-zinc-800 dark:bg-zinc-900"
   >
     <div class="flex-1">
       <BaseInput v-model="search" />
     </div>
-
-    <Select
-      v-model="selectedCategory"
-      :options="categories"
-      optionLabel="name"
-      optionValue="id"
-      placeholder="Semua Kategori"
-      showClear
-      aria-label="Filter berdasarkan kategori"
-      class="w-full sm:w-56"
-    />
+    <div class="flex flex-col gap-1.5">
+      <label
+        for="category-products"
+        class="text-sm font-medium text-zinc-700 dark:text-zinc-300"
+      >
+        Category
+      </label>
+      <Select
+        inputId="category-products"
+        v-model="selectedCategory"
+        :options="categories"
+        optionLabel="name"
+        optionValue="id"
+        placeholder="Semua Kategori"
+        showClear
+        aria-label="Filter berdasarkan kategori"
+        class="w-full lg:w-52"
+      />
+    </div>
+    <div class="flex flex-col gap-1.5 lg:w-52">
+      <label
+        for="sort-products"
+        class="text-sm font-medium text-zinc-700 dark:text-zinc-300"
+      >
+        Sort By
+      </label>
+      <Select
+        inputId="sort-products"
+        v-model="selectedSort"
+        :options="sortOptions"
+        optionLabel="label"
+        optionValue="value"
+        placeholder="Default"
+        showClear
+        class="w-full lg:w-52"
+      />
+    </div>
   </div>
 
   <!-- CREATE FEEDBACK -->
@@ -184,7 +240,7 @@ const openCreateDialog = () => {
   />
   <div class="space-y-3">
     <p
-      class="py-8 text- center text-sm text-zinc-500 dark:text-zinc-400"
+      class="py-8 text-center text-sm text-zinc-500 dark:text-zinc-400"
       v-if="!isLoading && !isError && productsApi.length === 0"
     >
       Tidak ada data

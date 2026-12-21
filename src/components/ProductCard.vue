@@ -18,7 +18,9 @@ const emit = defineEmits<{
 <template>
   <Card>
     <template #content>
-      <div class="flex items-center justify-between gap-4">
+      <div
+        class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
+      >
         <div class="min-w-0">
           <h3
             class="truncate text-base font-semibold text-zinc-900 dark:text-zinc-100"
@@ -32,7 +34,7 @@ const emit = defineEmits<{
           </p>
         </div>
 
-        <div class="flex shrink-0 items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2 sm:shrink-0">
           <RouterLink
             :to="{ name: 'product-detail', params: { id: product.id } }"
             :aria-label="`View detail of ${product.name}`"
