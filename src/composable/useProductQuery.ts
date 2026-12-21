@@ -81,6 +81,7 @@ export const useProductsPaginated = (
   page: MaybeRefOrGetter<number>,
   limit: MaybeRefOrGetter<number>,
   search: MaybeRefOrGetter<string>,
+  categoryId: MaybeRefOrGetter<number | null | undefined>,
 ) => {
   const query = useQuery({
     placeholderData: keepPreviousData,
@@ -90,12 +91,14 @@ export const useProductsPaginated = (
       toValue(page),
       toValue(limit),
       toValue(search),
+      toValue(categoryId),
     ]),
     queryFn: () =>
       productService.getPaginated(
         toValue(page),
         toValue(limit),
         toValue(search),
+        toValue(categoryId)
       ),
   });
   return query;

@@ -6,6 +6,7 @@ import {
   useProductsPaginated,
   useProductsQuery,
 } from "../composable/useProductQuery";
+import { useCategoryQuery } from "../composable/useCategoryQuery";
 import BaseToast from "../components/BaseToast.vue";
 import type { ProductSchemaType } from "../schemas/product.schema";
 import type { Product } from "../types/product";
@@ -14,12 +15,14 @@ import BaseInput from "../components/BaseInput.vue";
 import { useLocalStorage, useDebounceFn } from "@vueuse/core";
 import Button from "primevue/button";
 import Dialog from "primevue/dialog";
+import Select from "primevue/select";
 import { Plus } from "@lucide/vue";
 import { getErrorMessage } from "../utils/getErrorMessage.ts";
 
 const isFormDialog = ref(false);
 const editingProduct = ref<Product | null>(null);
 const search = useLocalStorage("Product-Search", "");
+const selectedCategory = ref<number | null>(null);
 const debouncedSearch = ref("");
 const page = ref(1);
 const limit = ref(2);
@@ -27,24 +30,31 @@ const limit = ref(2);
 const { createProductMutation, deleteProductMutation, updateProductMutation } =
   useProductsQuery();
 
+const { categoriesQuery } = useCategoryQuery();
+
 const {
   data: paginatedData,
   isLoading,
   isError,
   error,
   isFetching,
-} = useProductsPaginated(page, limit, debouncedSearch);
+} = useProductsPaginated(page, limit, debouncedSearch, selectedCategory);
 
 const productsApi = computed(() => paginatedData.value?.data ?? []);
 const totalProducts = computed(() => paginatedData.value?.total ?? 0);
 const totalPages = computed(() =>
   Math.max(1, Math.ceil(totalProducts.value / limit.value)),
 );
+const categories = computed(() => categoriesQuery.data.value ?? []);
 
 watch(totalPages, (newTotal) => {
   if (page.value > newTotal) {
     page.value = newTotal;
   }
+});
+
+watch(selectedCategory, () => {
+  page.value = 1;
 });
 
 const { isPending: isCreating } = createProductMutation;
@@ -140,9 +150,22 @@ const openCreateDialog = () => {
     />
   </Dialog>
   <div
-    class="bg-white border dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 rounded-xl p-4 shadow-sm my-4"
+    class="my-4 flex flex-col gap-3 rounded-xl border border-zinc-200 bg-white p-4 shadow-sm sm:flex-row sm:items-end dark:border-zinc-800 dark:bg-zinc-900"
   >
-    <BaseInput v-model="search" />
+    <div class="flex-1">
+      <BaseInput v-model="search" />
+    </div>
+
+    <Select
+      v-model="selectedCategory"
+      :options="categories"
+      optionLabel="name"
+      optionValue="id"
+      placeholder="Semua Kategori"
+      showClear
+      aria-label="Filter berdasarkan kategori"
+      class="w-full sm:w-56"
+    />
   </div>
 
   <!-- CREATE FEEDBACK -->
