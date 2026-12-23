@@ -4,6 +4,7 @@ export interface Product {
   price: number;
   createdAt?: string;
   categoryId?: number;
+  description?: string;
 }
 
 export interface PaginatedResponse<T> {

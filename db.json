@@ -5,14 +5,16 @@
       "price": 350000,
       "createdAt": "2026-11-19T14:53:41.258Z",
       "id": 1,
-      "categoryId": 10
+      "categoryId": 10,
+      "description": "Keyboard mechanical yang bagus"
     },
     {
       "name": "Layar Monitor Samsung X10",
-      "price": 2000000,
+      "price": 2500000,
       "createdAt": "2026-11-19T14:54:27.393Z",
       "id": 2,
-      "categoryId": 10
+      "categoryId": 10,
+      "description": "Monitor yang sangat bagus"
     },
     {
       "name": "mouse furycube v6",
